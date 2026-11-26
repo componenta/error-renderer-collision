@@ -20,6 +20,8 @@ final class CollisionRendererTest extends TestCase
 
         $output = $renderer->render($exception, CliContext::fromArgv());
 
-        self::assertStringContainsString('Collision renderer test', $output);
+        self::assertSame('text/plain; charset=utf-8', $output->contentType);
+        self::assertSame($output->content, (string) $output);
+        self::assertStringContainsString('Collision renderer test', $output->content);
     }
 }

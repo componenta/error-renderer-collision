@@ -15,7 +15,7 @@ use Whoops\Run;
 /** Renders CLI errors without registering or unregistering global PHP handlers. */
 final readonly class CollisionRenderer implements ErrorRendererInterface
 {
-    public function render(Throwable $exception, ErrorContextInterface $context): string
+    public function render(Throwable $exception, ErrorContextInterface $context): RenderedError
     {
         if (!$context instanceof CliErrorContextInterface) {
             throw new InvalidArgumentException('Collision requires CLI context.');
@@ -28,7 +28,7 @@ final readonly class CollisionRenderer implements ErrorRendererInterface
         $run->pushHandler((new Handler())->setOutput($output));
         $run->handleException($exception);
 
-        return $output->fetch();
+        return new RenderedError($output->fetch(), 'text/plain; charset=utf-8');
     }
 
     public function supports(Throwable $exception, ErrorContextInterface $context): bool

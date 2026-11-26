@@ -25,9 +25,11 @@ final class HandlerStateTest extends TestCase
             $probe = set_error_handler(static fn (): bool => true);
             restore_error_handler();
             self::assertSame($previous, $probe);
-            self::assertStringContainsString($firstMarker, $first);
-            self::assertStringNotContainsString($firstMarker, $second);
-            self::assertStringContainsString($secondMarker, $second);
+            self::assertSame('text/plain; charset=utf-8', $first->contentType);
+            self::assertSame('text/plain; charset=utf-8', $second->contentType);
+            self::assertStringContainsString($firstMarker, $first->content);
+            self::assertStringNotContainsString($firstMarker, $second->content);
+            self::assertStringContainsString($secondMarker, $second->content);
         } finally {
             restore_error_handler();
         }

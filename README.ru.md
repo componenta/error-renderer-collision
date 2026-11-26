@@ -14,7 +14,9 @@ composer require componenta/error-renderer-collision
 use Componenta\Error\Renderer\CollisionRenderer;
 
 $renderer = new CollisionRenderer();
-$output = $renderer->render($exception, $context);
+$result = $renderer->render($exception, $context);
+$output = (string) $result;
+$contentType = $result->contentType;
 ```
 
 `CollisionRenderer` в первую очередь полезен для CLI-контекстов.
@@ -22,3 +24,5 @@ $output = $renderer->render($exception, $context);
 ## Граница пакета
 
 Пакет только рендерит исключение. Он не регистрирует консольные слушатели и не определяет политику логирования.
+
+Метод `render()` возвращает объект `RenderedError` из ядра с полями `content`, `contentType` и преобразованием в строку. Требуется Error Handler 2.

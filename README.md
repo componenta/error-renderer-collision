@@ -14,7 +14,9 @@ composer require componenta/error-renderer-collision
 use Componenta\Error\Renderer\CollisionRenderer;
 
 $renderer = new CollisionRenderer();
-$output = $renderer->render($exception, $context);
+$result = $renderer->render($exception, $context);
+$output = (string) $result;
+$contentType = $result->contentType;
 ```
 
 `CollisionRenderer` is primarily useful for CLI contexts.
@@ -22,3 +24,5 @@ $output = $renderer->render($exception, $context);
 ## Boundary
 
 This package only renders an exception. It does not register console listeners and does not decide reporting policy.
+
+`render()` returns the core `RenderedError` value, with `content`, `contentType`, and explicit string conversion. Requires Error Handler 2.
