@@ -4,48 +4,35 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Renderer;
 
+use Componenta\Error\Context\CliErrorContextInterface;
 use Componenta\Error\ErrorContextInterface;
-use Componenta\Error\Renderer\ErrorRendererInterface;
+use InvalidArgumentException;
 use NunoMaduro\Collision\Handler;
-use NunoMaduro\Collision\Provider;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Throwable;
 use Whoops\Run;
-use Whoops\RunInterface;
 
-readonly class CollisionRenderer implements ErrorRendererInterface
+/** Renders CLI errors without registering or unregistering global PHP handlers. */
+final readonly class CollisionRenderer implements ErrorRendererInterface
 {
-    private RunInterface $run;
-
-    private BufferedOutput $output;
-
-    public function __construct()
-    {
-        $this->run = new Run();
-        $this->run->allowQuit(false);
-        $this->run->writeToOutput(false);
-
-        $this->output = new BufferedOutput();
-
-        $handler = (new Handler())->setOutput($this->output);
-
-        new Provider($this->run, $handler)->register();
-    }
-
     public function render(Throwable $exception, ErrorContextInterface $context): string
     {
-        $this->run->handleException($exception);
+        if (!$context instanceof CliErrorContextInterface) {
+            throw new InvalidArgumentException('Collision requires CLI context.');
+        }
+        $run = new Run();
+        $run->allowQuit(false);
+        $run->writeToOutput(false);
+        $run->sendHttpCode(false);
+        $output = new BufferedOutput();
+        $run->pushHandler((new Handler())->setOutput($output));
+        $run->handleException($exception);
 
-        return $this->output->fetch();
+        return $output->fetch();
     }
 
     public function supports(Throwable $exception, ErrorContextInterface $context): bool
     {
-        return true;
-    }
-
-    public function __destruct()
-    {
-        $this->run->unregister();
+        return $context instanceof CliErrorContextInterface;
     }
 }
