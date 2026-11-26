@@ -17,15 +17,17 @@ final class HandlerStateTest extends TestCase
         set_error_handler($previous);
         try {
             $renderer = new CollisionRenderer();
-            $first = $renderer->render(new RuntimeException('first marker'), CliContext::fromArgv());
-            $second = $renderer->render(new RuntimeException('second marker'), CliContext::fromArgv());
+            $firstMarker = bin2hex(random_bytes(16));
+            $secondMarker = bin2hex(random_bytes(16));
+            $first = $renderer->render(new RuntimeException($firstMarker), CliContext::fromArgv());
+            $second = $renderer->render(new RuntimeException($secondMarker), CliContext::fromArgv());
             unset($renderer);
             $probe = set_error_handler(static fn (): bool => true);
             restore_error_handler();
             self::assertSame($previous, $probe);
-            self::assertStringContainsString('first marker', $first);
-            self::assertStringNotContainsString('first marker', $second);
-            self::assertStringContainsString('second marker', $second);
+            self::assertStringContainsString($firstMarker, $first);
+            self::assertStringNotContainsString($firstMarker, $second);
+            self::assertStringContainsString($secondMarker, $second);
         } finally {
             restore_error_handler();
         }
