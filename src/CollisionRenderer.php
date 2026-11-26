@@ -6,16 +6,16 @@ namespace Componenta\Error\Renderer;
 
 use Componenta\Error\Context\CliErrorContextInterface;
 use Componenta\Error\ErrorContextInterface;
+use Componenta\Error\ErrorOccurrence;
 use InvalidArgumentException;
 use NunoMaduro\Collision\Handler;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Throwable;
 use Whoops\Run;
 
 /** Renders CLI errors without registering or unregistering global PHP handlers. */
 final readonly class CollisionRenderer implements ErrorRendererInterface
 {
-    public function render(Throwable $exception, ErrorContextInterface $context): RenderedError
+    public function render(ErrorOccurrence $error, ErrorContextInterface $context): RenderedError
     {
         if (!$context instanceof CliErrorContextInterface) {
             throw new InvalidArgumentException('Collision requires CLI context.');
@@ -26,12 +26,12 @@ final readonly class CollisionRenderer implements ErrorRendererInterface
         $run->sendHttpCode(false);
         $output = new BufferedOutput();
         $run->pushHandler((new Handler())->setOutput($output));
-        $run->handleException($exception);
+        $run->handleException($error->exception);
 
         return new RenderedError($output->fetch(), 'text/plain; charset=utf-8');
     }
 
-    public function supports(Throwable $exception, ErrorContextInterface $context): bool
+    public function supports(ErrorOccurrence $error, ErrorContextInterface $context): bool
     {
         return $context instanceof CliErrorContextInterface;
     }

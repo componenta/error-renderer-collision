@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Componenta\Error\Renderer\Collision\Tests\Renderer;
 
+use Componenta\Error\ErrorOccurrence;
 use Componenta\Error\Context\CliContext;
 use Componenta\Error\Renderer\CollisionRenderer;
 use PHPUnit\Framework\TestCase;
@@ -19,8 +20,8 @@ final class HandlerStateTest extends TestCase
             $renderer = new CollisionRenderer();
             $firstMarker = bin2hex(random_bytes(16));
             $secondMarker = bin2hex(random_bytes(16));
-            $first = $renderer->render(new RuntimeException($firstMarker), CliContext::fromArgv());
-            $second = $renderer->render(new RuntimeException($secondMarker), CliContext::fromArgv());
+            $first = $renderer->render(new ErrorOccurrence(new RuntimeException($firstMarker), 'ERR-test'), CliContext::fromArgv());
+            $second = $renderer->render(new ErrorOccurrence(new RuntimeException($secondMarker), 'ERR-test'), CliContext::fromArgv());
             unset($renderer);
             $probe = set_error_handler(static fn (): bool => true);
             restore_error_handler();

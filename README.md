@@ -14,7 +14,8 @@ composer require componenta/error-renderer-collision
 use Componenta\Error\Renderer\CollisionRenderer;
 
 $renderer = new CollisionRenderer();
-$result = $renderer->render($exception, $context);
+$error = (new \Componenta\Error\ErrorOccurrenceFactory())->create($exception);
+$result = $renderer->render($error, $context);
 $output = (string) $result;
 $contentType = $result->contentType;
 ```
