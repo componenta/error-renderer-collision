@@ -20,7 +20,9 @@ $output = (string) $result;
 $contentType = $result->contentType;
 ```
 
-`CollisionRenderer` is primarily useful for CLI contexts.
+`CollisionRenderer` accepts CLI contexts. It writes diagnostic details to its
+own buffer and preserves the caller's output and decoration settings. Collision
+may include stack traces, source excerpts and argument values in that buffer.
 
 ## Boundary
 

@@ -9,6 +9,7 @@ use Componenta\Error\ErrorContextInterface;
 use Componenta\Error\ErrorOccurrence;
 use InvalidArgumentException;
 use NunoMaduro\Collision\Handler;
+use NunoMaduro\Collision\Writer;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Whoops\Run;
 
@@ -25,8 +26,12 @@ final readonly class CollisionRenderer implements ErrorRendererInterface
         $run->writeToOutput(false);
         $run->sendHttpCode(false);
         $output = new BufferedOutput();
-        $run->pushHandler((new Handler())->setOutput($output));
-        $run->handleException($error->exception);
+        $run->pushHandler(new Handler(new Writer(output: $output)));
+        try {
+            $run->handleException($error->exception);
+        } finally {
+            $run->popHandler();
+        }
 
         return new RenderedError($output->fetch(), 'text/plain; charset=utf-8');
     }
